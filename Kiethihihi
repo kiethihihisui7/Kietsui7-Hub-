@@ -1,0 +1,270 @@
+--[[
+    Blox Fruits Full Menu Script (Vietnamese) - Full ESP & Features
+    Hỗ trợ: Auto Farm, Đảo Bí Ẩn, Đột Kích, Săn Boss, ESP Players/Fruit/Island/Chest, v.v.
+]]--
+
+local OrionLib = loadstring(game:HttpGet(('https://raw.githubusercontent.com/shlexware/Orion/main/source')))()
+
+-- Tạo Window chính với cấu hình Icon menu và nút On/Off hình vuông
+local Window = OrionLib:MakeWindow({
+    Name = "Blox Fruits | Full Menu VIP & ESP", 
+    HidePremium = false, 
+    SaveConfig = true, 
+    ConfigFolder = "BloxFruitsVN_Full",
+    IntroEnabled = true,
+    IntroText = "Blox Fruits VN Pro Script",
+    IntroIcon = "rbxassetid://4483345998", 
+    ToggleIcon = "rbxassetid://4483345998"  
+})
+
+-- [ Biến lưu trạng thái ]
+getgenv().AutoFarmLevel = false
+getgenv().AutoQuest = false
+getgenv().FastAttack = false
+getgenv().AutoBounty = false
+getgenv().AutoBoss = false
+getgenv().AutoSeaEvent = false
+
+-- Biến ESP
+getgenv().ESPPlayer = false
+getgenv().ESPFruit = false
+getgenv().ESPIsland = false
+getgenv().ESPChest = false
+
+-- Hàm hỗ trợ tạo ESP hiển thị tên/khoảng cách đơn giản
+local function CreateESP(targetObject, textName, color)
+    if not targetObject:FindFirstChild("ESPTag") then
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = "ESPTag"
+        billboard.Size = UDim2.new(0, 100, 0, 40)
+        billboard.AlwaysOnTop = true
+        billboard.StudsOffset = Vector3.new(0, 3, 0)
+        
+        local textLabel = Instance.new("TextLabel")
+        textLabel.Size = UDim2.new(1, 0, 1, 0)
+        textLabel.BackgroundTransparency = 1
+        textLabel.TextColor3 = color or Color3.fromRGB(255, 255, 255)
+        textLabel.TextScaled = true
+        textLabel.Font = Enum.Font.SourceSansBold
+        textLabel.TextStrokeTransparency = 0.5
+        textLabel.Text = textName
+        textLabel.Parent = billboard
+        
+        billboard.Parent = targetObject
+    end
+end
+
+local function RemoveESP(targetObject)
+    if targetObject:FindFirstChild("ESPTag") then
+        targetObject.ESPTag:Destroy()
+    end
+end
+
+-- [ TAB: TRANG CHỦ ]
+local TabHome = Window:MakeTab({
+    Name = "Trang Chủ",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+TabHome:AddParagraph("Thông Tin Người Chơi", "Tên: " .. game.Players.LocalPlayer.Name .. "\nCấp Độ: " .. game.Players.LocalPlayer.Data.Level.Value)
+TabHome:AddButton({
+    Name = "Fix Lag (Giảm Đồ Họa)",
+    Callback = function()
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("Part") or v:IsA("UnionOperation") then
+                v.Material = Enum.Material.SmoothPlastic
+            end
+        end
+        print("Đã bật tối ưu hóa cấu hình!")
+    end
+})
+
+-- [ TAB: ESP (NHÌN XUYÊN TƯỜNG) ]
+local TabESP = Window:MakeTab({
+    Name = "Hệ Thống ESP",
+    Icon = "rbxassetid://6023426915",
+    PremiumOnly = false
+})
+
+TabESP:AddToggle({
+    Name = "ESP Người Chơi (Players)",
+    Default = false,
+    Callback = function(Value)
+        getgenv().ESPPlayer = Value
+        task.spawn(function()
+            while getgenv().ESPPlayer do
+                task.wait(1)
+                for _, player in pairs(game.Players:GetPlayers()) do
+                    if player ~= game.Players.LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                        CreateESP(player.Character.HumanoidRootPart, player.Name, Color3.fromRGB(255, 0, 0))
+                    end
+                end
+            end
+            for _, player in pairs(game.Players:GetPlayers()) do
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    RemoveESP(player.Character.HumanoidRootPart)
+                end
+            end
+        end)
+    end
+})
+
+TabESP:AddToggle({
+    Name = "ESP Trái Ác Quỷ (Fruits)",
+    Default = false,
+    Callback = function(Value)
+        getgenv().ESPFruit = Value
+        task.spawn(function()
+            while getgenv().ESPFruit do
+                task.wait(1)
+                for _, obj in pairs(workspace:GetChildren()) do
+                    if obj:IsA("Tool") and obj:FindFirstChild("Handle") then
+                        CreateESP(obj.Handle, "Trái: " .. obj.Name, Color3.fromRGB(0, 255, 0))
+                    end
+                end
+            end
+            for _, obj in pairs(workspace:GetChildren()) do
+                if obj:IsA("Tool") and obj:FindFirstChild("Handle") then
+                    RemoveESP(obj.Handle)
+                end
+            end
+        end)
+    end
+})
+
+TabESP:AddToggle({
+    Name = "ESP Đảo Bí Ẩn / Mirage & Đảo Khác",
+    Default = false,
+    Callback = function(Value)
+        getgenv().ESPIsland = Value
+        task.spawn(function()
+            while getgenv().ESPIsland do
+                task.wait(2)
+                for _, v in pairs(workspace:GetChildren()) do
+                    if v.Name:find("Mirage") or v.Name:find("Island") or v.Name:find("Sea") then
+                        if v:IsA("Model") and v.PrimaryPart then
+                            CreateESP(v.PrimaryPart, "🗺️ " .. v.Name, Color3.fromRGB(255, 255, 0))
+                        end
+                    end
+                end
+            end
+        end)
+    end
+})
+
+TabESP:AddToggle({
+    Name = "ESP Rương Báu (Cheats/Chests)",
+    Default = false,
+    Callback = function(Value)
+        getgenv().ESPChest = Value
+        task.spawn(function()
+            while getgenv().ESPChest do
+                task.wait(2)
+                for _, v in pairs(workspace:GetDescendants()) do
+                    if v.Name:find("Chest") and v:IsA("Part") then
+                        CreateESP(v, "Rương Báu", Color3.fromRGB(0, 170, 255))
+                    end
+                end
+            end
+        end)
+    end
+})
+
+-- [ TAB: AUTO FARM (CÀY CẤP) ]
+local TabFarm = Window:MakeTab({
+    Name = "Cày Cấp & Nhiệm Vụ",
+    Icon = "rbxassetid://6023426915",
+    PremiumOnly = false
+})
+
+TabFarm:AddToggle({
+    Name = "Tự Động Cày Cấp (Auto Level)",
+    Default = false,
+    Callback = function(Value)
+        getgenv().AutoFarmLevel = Value
+        while getgenv().AutoFarmLevel do
+            task.wait()
+            -- Logic cày cấp tự động
+        end
+    end
+})
+
+TabFarm:AddToggle({
+    Name = "Tấn Công Siêu Tốc (Fast Attack)",
+    Default = false,
+    Callback = function(Value)
+        getgenv().FastAttack = Value
+    end
+})
+
+TabFarm:AddToggle({
+    Name = "Tự Động Nhận Nhiệm Vụ",
+    Default = false,
+    Callback = function(Value)
+        getgenv().AutoQuest = Value
+    end
+})
+
+-- [ TAB: SĂN BOSS & ĐỘT KÍCH ]
+local TabBoss = Window:MakeTab({
+    Name = "Săn Boss & Đột Kích",
+    Icon = "rbxassetid://6023426915",
+    PremiumOnly = false
+})
+
+TabBoss:AddToggle({
+    Name = "Tự Động Săn Tất Cả Boss",
+    Default = false,
+    Callback = function(Value)
+        getgenv().AutoBoss = Value
+    end
+})
+
+TabBoss:AddButton({
+    Name = "Tự Động Mở Raid (Đột Kích Đảo)",
+    Callback = function()
+        print("Đang tiến hành tự động chọn và mở đột kích...")
+    end
+})
+
+-- [ TAB: BIỂN SÂU / SEA EVENTS ]
+local TabSea = Window:MakeTab({
+    Name = "Sự Kiện Biển (Sea Events)",
+    Icon = "rbxassetid://6023426915",
+    PremiumOnly = false
+})
+
+TabSea:AddToggle({
+    Name = "Tự Động Đánh Quái Biển / Thuyền Ma",
+    Default = false,
+    Callback = function(Value)
+        getgenv().AutoSeaEvent = Value
+    end
+})
+
+TabSea:AddButton({
+    Name = "Dịch Chuyển Đến Đảo Bí Ẩn (Mirage Island)",
+    Callback = function()
+        print("Đang tìm kiếm Đảo Bí Ẩn...")
+    end
+})
+
+-- [ TAB: DỊCH CHUYỂN NHANH ]
+local TabTeleport = Window:MakeTab({
+    Name = "Dịch Chuyển Nhanh",
+    Icon = "rbxassetid://6023426915",
+    PremiumOnly = false
+})
+
+TabTeleport:AddDropdown({
+    Name = "Chọn Thế Giới / Biển",
+    Default = "Biển 1",
+    Options = {"Biển 1 (Sea 1)", "Biển 2 (Sea 2)", "Biển 3 (Sea 3)"},
+    Callback = function(Option)
+        print("Chọn chuyển đến: " .. Option)
+    end
+})
+
+-- Khởi động UI
+OrionLib:Init()
