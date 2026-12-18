@@ -1,0 +1,20 @@
+getgenv().FinderUrl = "https://raw.githubusercontent.com/kairvip903/Lucious-fruit-hop/main/AutoFinderFruit"
+getgenv().FinderConfig = {Team = "Pirates"}
+
+local function runFinder()
+    loadstring(game:HttpGet(getgenv().FinderUrl))()
+end
+
+local queue = queue_on_teleport
+    or (syn and syn.queue_on_teleport)
+    or (fluxus and fluxus.queue_on_teleport)
+
+if queue then
+    queue([[
+        getgenv().FinderUrl = "https://raw.githubusercontent.com/kairvip903/Lucious-fruit-hop/main/AutoFinderFruit"
+        getgenv().FinderConfig = {Team = "Pirates"}
+        loadstring(game:HttpGet(getgenv().FinderUrl))()
+    ]])
+end
+
+runFinder()
